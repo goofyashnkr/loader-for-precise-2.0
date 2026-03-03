@@ -1,0 +1,142 @@
+local HttpService = game:GetService("HttpService")
+local TweenService = game:GetService("TweenService")
+local Player = game.Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- ==========================================
+-- CONFIGURATION
+-- ==========================================
+-- This is the link you just provided:
+local GITHUB_KEY_URL = "https://raw.githubusercontent.com/goofyashnkr/precise/refs/heads/goofyashnkr-patch-1/Keys" 
+-- This is your main script link:
+local GITHUB_MAIN_URL = "https://raw.githubusercontent.com/goofyashnkr/precise/main/Precise%202.0"
+
+-- ==========================================
+-- THE LOADER FUNCTION
+-- ==========================================
+local function LoadPrecise2()
+    local success, content = pcall(function()
+        return game:HttpGet(GITHUB_MAIN_URL)
+    end)
+    
+    if success then
+        local func, err = loadstring(content)
+        if func then
+            func()
+        else
+            warn("Precise 2.0: Error in Main Script: " .. tostring(err))
+        end
+    else
+        warn("Precise 2.0: Could not load Main Script from GitHub.")
+    end
+end
+
+-- ==========================================
+-- UI CONSTRUCTION
+-- ==========================================
+local ScreenGui = Instance.new("ScreenGui", PlayerGui)
+ScreenGui.Name = "Precise2_Auth"
+ScreenGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 360, 0, 260)
+MainFrame.Position = UDim2.new(0.5, -180, 0.5, -130)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 15)
+
+local Stroke = Instance.new("UIStroke", MainFrame)
+Stroke.Thickness = 2
+Stroke.Color = Color3.fromRGB(0, 170, 255)
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 60)
+Title.BackgroundTransparency = 1
+Title.Text = "PRECISE 2.0"
+Title.TextColor3 = Color3.fromRGB(0, 170, 255)
+Title.TextSize = 26
+Title.Font = Enum.Font.GothamBold
+
+local Status = Instance.new("TextLabel", MainFrame)
+Status.Size = UDim2.new(1, 0, 0, 20)
+Status.Position = UDim2.new(0, 0, 0.22, 0)
+Status.BackgroundTransparency = 1
+Status.Text = "Status: Enter Key"
+Status.TextColor3 = Color3.fromRGB(150, 150, 150)
+Status.Font = Enum.Font.Gotham
+
+local KeyInput = Instance.new("TextBox", MainFrame)
+KeyInput.Size = UDim2.new(0.85, 0, 0, 45)
+KeyInput.Position = UDim2.new(0.075, 0, 0.35, 0)
+KeyInput.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+KeyInput.PlaceholderText = "Paste Key..."
+KeyInput.Text = ""
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", KeyInput).CornerRadius = UDim.new(0, 10)
+
+local SubmitBtn = Instance.new("TextButton", MainFrame)
+SubmitBtn.Size = UDim2.new(0.4, 0, 0, 40)
+SubmitBtn.Position = UDim2.new(0.075, 0, 0.58, 0)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+SubmitBtn.Text = "LOGIN"
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", SubmitBtn).CornerRadius = UDim.new(0, 8)
+
+local GetKeyBtn = Instance.new("TextButton", MainFrame)
+GetKeyBtn.Size = UDim2.new(0.4, 0, 0, 40)
+GetKeyBtn.Position = UDim2.new(0.525, 0, 0.58, 0)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+GetKeyBtn.Text = "Coming soon!"
+GetKeyBtn.TextColor3 = Color3.fromRGB(180, 180, 180)
+Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 8)
+
+local LeaveBtn = Instance.new("TextButton", MainFrame)
+LeaveBtn.Size = UDim2.new(0.85, 0, 0, 35)
+LeaveBtn.Position = UDim2.new(0.075, 0, 0.78, 0)
+LeaveBtn.BackgroundColor3 = Color3.fromRGB(45, 20, 20)
+LeaveBtn.Text = "LEAVE"
+LeaveBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+Instance.new("UICorner", LeaveBtn).CornerRadius = UDim.new(0, 8)
+
+-- ==========================================
+-- SUBMIT LOGIC
+-- ==========================================
+LeaveBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+SubmitBtn.MouseButton1Click:Connect(function()
+    local enteredKey = KeyInput.Text
+    Status.Text = "SYNCING..."
+    
+    local success, result = pcall(function()
+        return game:HttpGet(GITHUB_KEY_URL)
+    end)
+    
+    if success then
+        local found = false
+        -- This splits the GitHub file by line and checks each key
+        for key in string.gmatch(result, "[^\r\n]+") do
+            local cleanKey = key:gsub("%s+", "") -- Strip spaces
+            if enteredKey == cleanKey then
+                found = true
+                break
+            end
+        end
+        
+        if found then
+            Status.Text = "ACCESS GRANTED"
+            Status.TextColor3 = Color3.fromRGB(0, 255, 127)
+            wait(0.5)
+            ScreenGui:Destroy()
+            LoadPrecise2()
+        else
+            Status.Text = "INVALID KEY"
+            Status.TextColor3 = Color3.fromRGB(255, 85, 85)
+            wait(1.5)
+            Status.Text = "Status: Enter Key"
+            Status.TextColor3 = Color3.fromRGB(150, 150, 150)
+        end
+    else
+        Status.Text = "GITHUB CONNECTION ERROR"
+        Status.TextColor3 = Color3.fromRGB(255, 170, 0)
+    end
+end)
